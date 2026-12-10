@@ -46,14 +46,14 @@ export function initEnvelope(onOpened) {
   const envl = $('#envl');
   let opened = false;
 
-  // The envelope leans toward the finger or cursor, like an object on a table.
+  // On desktop the envelope leans toward the cursor, like an object on a table.
   let tiltX, tiltY;
   if (!RM) {
     gsap.set(envl, { transformPerspective: 1100 });
     tiltX = gsap.quickTo(envl, 'rotationY', { duration: 0.8, ease: 'power3.out' });
     tiltY = gsap.quickTo(envl, 'rotationX', { duration: 0.8, ease: 'power3.out' });
     stage.addEventListener('pointermove', (e) => {
-      if (opened) return;
+      if (opened || e.pointerType !== 'mouse') return; // touch: never move under the finger
       const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
       tiltX(nx * 10); tiltY(-ny * 8);
     });
@@ -96,19 +96,20 @@ export function initEnvelope(onOpened) {
       .to(card, { yPercent: -58, duration: 1.4, ease: 'power2.inOut' }, 'crack+=1.15')
       .add('lift')
       .add(() => {
+        // The envelope drops away, the card glides to the centre and settles,
+        // then dissolves softly into the invitation underneath.
         const r = card.getBoundingClientRect(), cx = innerWidth / 2, cy = innerHeight / 2;
-        const s = Math.max(innerWidth / r.width, innerHeight / r.height) * 1.04;
         gsap.set(card, { zIndex: 9 });
-        gsap.timeline({ defaults: { ease: 'power3.inOut' } })
-          .to('.shell,.eshadow', { y: '+=105vh', duration: 1.2, ease: 'power3.in' }, 0)
-          .to('.shell,.eshadow', { autoAlpha: 0, duration: 0.2 }, 1.05)
-          .to(card, { x: `+=${cx - (r.left + r.width / 2)}`, y: `+=${cy - (r.top + r.height / 2)}`, duration: 1.1 }, 0.15)
-          .to(card, { scale: s, duration: 1.3 }, 0.5)
-          .to('#cw', { autoAlpha: 0, duration: 0.5 }, 0.75)
-          .to(stage, { backgroundColor: '#F8F2E8', duration: 0.6 }, 0.9)
-          .add(finish, 1.55)
-          .to(stage, { autoAlpha: 0, duration: 0.7, onComplete: () => { stage.remove(); ScrollTrigger.refresh(); } }, 1.6);
-      }, 'lift+=.25');
+        gsap.timeline()
+          .to('.shell,.eshadow', { y: '+=105vh', duration: 1.4, ease: 'power2.in' }, 0)
+          .to('.shell,.eshadow', { autoAlpha: 0, duration: 0.3 }, 1.15)
+          .to(card, { x: `+=${cx - (r.left + r.width / 2)}`, y: `+=${cy - (r.top + r.height / 2)}`, duration: 1.6, ease: 'expo.inOut' }, 0.1)
+          .to(card, { scale: 1.06, duration: 1.6, ease: 'sine.inOut' }, 1.5)
+          .to(stage, { backgroundColor: '#F8F2E8', duration: 1.2, ease: 'sine.inOut' }, 1.3)
+          .to(card, { autoAlpha: 0, filter: 'blur(6px)', duration: 1.1, ease: 'sine.inOut' }, 2.0)
+          .add(finish, 2.2)
+          .to(stage, { autoAlpha: 0, duration: 0.9, ease: 'sine.inOut', onComplete: () => { stage.remove(); ScrollTrigger.refresh(); } }, 2.4);
+      }, 'lift+=.2');
   }
 
   $('#seal').addEventListener('click', () => open());

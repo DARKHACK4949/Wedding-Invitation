@@ -22,10 +22,11 @@ export function initReveals() {
   gsap.from('.icard .cf.l', { x: -30, y: 20, autoAlpha: 0, rotation: -5, duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: '.icard .cf', start: 'top 95%', once: true } });
   gsap.from('.icard .cf.r', { x: 30, y: 20, autoAlpha: 0, rotation: 5, duration: 1.4, ease: 'power3.out', delay: 0.1, scrollTrigger: { trigger: '.icard .cf', start: 'top 95%', once: true } });
 
-  // Event cards: the mandap and chandelier sketch themselves as you scroll.
+  // Event cards: illustration unveil, schedule and swatches settle in.
   $$('.ev').forEach((ev) => {
-    gsap.from(ev.querySelectorAll('.art path,.art circle:not(.dot)'), { drawSVG: 0, ease: 'none', stagger: 0.02, scrollTrigger: { trigger: ev, start: 'top 82%', end: 'top 30%', scrub: 0.6 } });
-    gsap.from(ev.querySelectorAll('.art .dot,.art .fl'), { scale: 0, transformOrigin: '50% 50%', stagger: 0.04, duration: 0.5, ease: 'back.out(2)', scrollTrigger: { trigger: ev, start: 'top 45%', once: true } });
+    // The illustration rises into its arch window like a painting being unveiled.
+    const ill = ev.querySelector('.ill img');
+    gsap.fromTo(ill, { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.08, yPercent: 6 }, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, yPercent: 0, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: ev, start: 'top 78%', once: true } });
     gsap.from(ev.querySelectorAll('.sch li'), { autoAlpha: 0, y: 14, stagger: 0.12, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: ev.querySelector('.sch'), start: 'top 85%', once: true } });
     gsap.from(ev.querySelectorAll('.sw div'), { autoAlpha: 0, y: 12, stagger: 0.07, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: ev.querySelector('.sw'), start: 'top 90%', once: true } });
   });
