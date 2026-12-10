@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { gsap, $, root, canUseWebGL } from './env.js';
+import { gsap, $, root, canUseWebGL } from './gsap.js';
 
 /* The hero painting, redrawn in WebGL so only the lake moves:
    slow layered ripples that grow toward the viewer, warm glints that follow

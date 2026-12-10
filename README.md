@@ -12,47 +12,58 @@ npm run dev       # local preview, also reachable from your phone on the same Wi
 npm run build     # production build in dist/
 ```
 
-Pushing to `main` builds and publishes to GitHub Pages automatically
-(Settings > Pages > Source: **GitHub Actions**, once).
+## Deploying
+
+**Vercel (recommended).** On vercel.com choose *Add New > Project*, import this
+GitHub repository and press *Deploy*. `vercel.json` already sets everything.
+Every push to `main` then redeploys on its own, and pull requests get preview links.
+
+**GitHub Pages** also works: `.github/workflows/deploy.yml` publishes on every push
+(Settings > Pages > Source: GitHub Actions).
 
 ## Editing the details
 
 | What | Where |
 | --- | --- |
-| Wedding time for the countdown, hashtag, RSVP endpoint | `src/config.js` |
-| Names, parents, venues, timings, dress codes, all wording | `index.html` |
-| Colours and type | top of `src/styles/main.css` |
+| Functions (names, dates, times, venues, dress codes, notes) | `src/data/content.js` |
+| Countdown time, hashtag, RSVP date and endpoint | `SITE` in `src/data/content.js` |
+| Parents' names and invitation wording | `src/components/Invitation.jsx` |
+| Colours and type | `src/styles/main.css` |
 | Paintings, florals, seal, illustrations | `public/art/` |
 
 Replies go to a Google Sheet once you follow [docs/RSVP-SETUP.md](docs/RSVP-SETUP.md).
-Until then they are kept only on each guest's own phone.
+
+## Type
+
+- **Cormorant Garamond**: the couple's names in spaced capitals, headings, body, every number
+- **Pinyon Script**: function names, "with", "Light a diya" and other flourishes
+- **Jost**: small labels, buttons and date tabs
+- **Noto Serif Gurmukhi**: the ੴ, drawn as a vector so it renders on every phone
 
 ## How it is built
 
-- **Vite** with plain ES modules, no framework.
-- **GSAP** (ScrollTrigger, SplitText, DrawSVG) for every animation.
-- **three.js**, loaded in the background while the splash plays:
-  - `src/modules/lake.js`: the painting is redrawn with a water shader below the shoreline (layered ripples, warm glints, touch rings).
-  - `src/modules/finale.js`: sky lanterns as depth-sorted point sprites drawn in the fragment shader.
-- WebGL only starts on capable devices, renders only while on screen, and falls back to the still painting otherwise.
-- `prefers-reduced-motion` turns the intro into a simple fade and removes all ambient motion.
-- Haptic ticks on Android when the seal cracks, while scratching, and when the RSVP is stamped.
-
-## Structure
+React 18 + Vite, GSAP via `@gsap/react` (`useGSAP` scopes and cleans up every
+animation), ScrollTrigger, SplitText, DrawSVG, and three.js loaded in the background.
 
 ```
-index.html            all content and SVG symbols
-src/main.js           boot order
-src/config.js         editable settings
-src/modules/
-  env.js              gsap setup, helpers, device checks
-  textures.js         generated paper, jaali, damask and valance tiles
-  fx.js               petal bursts and gold motes
-  intro.js            splash, envelope, hero reveal
-  lake.js             WebGL lake (three.js)
-  sections.js         reveals, scratch card, calendar, countdown, side picker, notes
-  rsvp.js             form, validation, Google Sheet posting
-  finale.js           WebGL sky lanterns (three.js)
-public/art/           artwork (WebP) and the link-preview image
-docs/                 RSVP backend script and setup guide
+src/App.jsx                 phases: splash > envelope > invitation
+src/data/content.js         all editable content
+src/components/
+  Preloader.jsx             monogram draws itself
+  Envelope.jsx              seal cracks, flap lifts, card glides out
+  Hero.jsx                  canopy, medallions, living lake, names
+  Invitation.jsx            formal wording fills in word by word as you scroll
+  SaveTheDate.jsx           gold-leaf scratch card and calendar heart
+  Countdown.jsx
+  Functions.jsx             pinned stacked deck, date tabs with a filling rail, flip for details
+  Sweet.jsx                 side picker and notes carousel
+  Rsvp.jsx                  form, Google Sheet posting, wax-seal stamp
+  Finale.jsx                night palace, 3D lanterns, light a diya
+src/lib/
+  lake.js                   WebGL water shader over the painting
+  lanterns.js               WebGL sky lanterns, including those released by guests
+  fx.js, textures.js, gsap.js
 ```
+
+WebGL starts only on capable devices and renders only while on screen.
+`prefers-reduced-motion` turns the deck into a plain list and removes ambient motion.

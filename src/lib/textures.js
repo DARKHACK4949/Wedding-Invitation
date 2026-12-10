@@ -1,4 +1,4 @@
-import { root, $$ } from './env.js';
+import { root, $$ } from './gsap.js';
 
 /* Paper emboss, jaali lattice, damask lining and canopy valance are generated
    as tiny SVG tiles so they stay sharp on every screen and cost no requests. */

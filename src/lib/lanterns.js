@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { gsap, ScrollTrigger, $, RM, canUseWebGL } from './env.js';
+import { gsap, ScrollTrigger, $, RM, canUseWebGL } from './gsap.js';
 
 /* Sky lanterns as depth-sorted point sprites: each one is drawn in the
    fragment shader (paper body, warm core, flame, soft halo), rises with its
@@ -26,6 +26,28 @@ void main(){
 }
 `;
 
+const RVERT = /* glsl */`
+attribute vec3 aSeed;
+attribute float aStart;
+uniform float uTime;
+uniform float uH;
+uniform float uDpr;
+varying float vFlick;
+varying float vFade;
+void main(){
+  float age = uTime - aStart;
+  vec3 p = position;
+  p.y = -9.0 + age * 1.1;
+  p.x += sin(age * 0.6 + aSeed.x) * 0.6 + (aSeed.x - 3.14) * age * 0.05;
+  p.z = 6.0 - age * 1.4;
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = aSeed.z * uH * 0.055 * uDpr / max(-mv.z, 0.5);
+  vFlick = 0.9 + 0.1 * sin(uTime * 4.0 + aSeed.x * 10.0);
+  vFade = (age < 0.0 || age > 24.0) ? 0.0 : smoothstep(0.0, 1.2, age) * (1.0 - smoothstep(16.0, 24.0, age));
+}
+`;
+
 const FRAG = /* glsl */`
 precision highp float;
 varying float vFlick;
@@ -49,15 +71,15 @@ void main(){
 }
 `;
 
-export function initFinale() {
+export function initLanterns() {
   const sky = $('#sky');
-  if (!sky || RM || !canUseWebGL()) return;
+  if (!sky || RM || !canUseWebGL()) return null;
 
   const canvas = document.createElement('canvas');
   sky.appendChild(canvas);
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, premultipliedAlpha: false }); }
-  catch (e) { canvas.remove(); return; }
+  catch (e) { canvas.remove(); return null; }
   const dpr = Math.min(devicePixelRatio || 1, 1.75);
   renderer.setPixelRatio(dpr);
 
@@ -78,6 +100,18 @@ export function initFinale() {
   const uniforms = { uTime: { value: 0 }, uH: { value: 800 }, uDpr: { value: dpr } };
   const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   scene.add(new THREE.Points(geo, mat));
+
+  // Lanterns released by guests lighting a diya: they rise from the bottom centre.
+  const RN = 12;
+  const rpos = new Float32Array(RN * 3), rseed = new Float32Array(RN * 3), rstart = new Float32Array(RN).fill(-100);
+  for (let i = 0; i < RN; i++) { rpos.set([0, -12, 6], i * 3); rseed.set([Math.random() * 6.28, 0.55, 1.5], i * 3); }
+  const rgeo = new THREE.BufferGeometry();
+  rgeo.setAttribute('position', new THREE.BufferAttribute(rpos, 3));
+  rgeo.setAttribute('aSeed', new THREE.BufferAttribute(rseed, 3));
+  rgeo.setAttribute('aStart', new THREE.BufferAttribute(rstart, 1));
+  const rmat = new THREE.ShaderMaterial({ vertexShader: RVERT, fragmentShader: FRAG, uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  scene.add(new THREE.Points(rgeo, rmat));
+  let rIndex = 0;
 
   function resize() {
     const r = sky.getBoundingClientRect();
@@ -107,4 +141,14 @@ export function initFinale() {
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; kick(); }, { rootMargin: '120px' }).observe(sky);
   document.addEventListener('visibilitychange', kick);
   ScrollTrigger.create({ trigger: '#fin', start: 'top 80%', once: true, onEnter: () => gsap.from(canvas, { opacity: 0, duration: 2 }) });
+
+  return {
+    release() {
+      const a = rgeo.getAttribute('aStart');
+      a.array[rIndex] = uniforms.uTime.value;
+      a.needsUpdate = true;
+      rIndex = (rIndex + 1) % RN;
+      kick();
+    },
+  };
 }

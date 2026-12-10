@@ -1,8 +1,8 @@
-import { $, RM } from './env.js';
+import { $, RM } from './gsap.js';
 
 /* One fixed 2D canvas for tumbling rose petals (bursts on key moments)
    and slow gold motes that only appear over the hero and the night finale. */
-export const FX = (() => {
+function createFX() {
   const c = $('#fx');
   const x = c.getContext('2d');
   let W, H, dpr, parts = [], run = false, raf, motes = false;
@@ -75,4 +75,12 @@ export const FX = (() => {
     burst(px, py, n) { if (RM) return; for (let k = 0; k < n; k++) parts.push(petal(px, py)); go(); },
     motes(on) { if (RM) return; motes = on; if (on) go(); },
   };
-})();
+}
+
+/* Created once the canvas, hero and finale exist in the DOM. */
+let impl = null;
+export const FX = {
+  init() { if (!impl && $('#fx')) impl = createFX(); },
+  burst(x, y, n) { impl && impl.burst(x, y, n); },
+  motes(on) { impl && impl.motes(on); },
+};
