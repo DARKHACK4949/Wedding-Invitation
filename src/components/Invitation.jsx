@@ -24,7 +24,7 @@ export default function Invitation() {
     <section className="inv" id="inv" ref={ref}>
      <div className="icard">
       <svg className="co tl"><use href="#corner"/></svg><svg className="co tr"><use href="#corner"/></svg><svg className="co bl"><use href="#corner"/></svg><svg className="co br"><use href="#corner"/></svg>
-      <p className="grace" data-fill="">With the grace of Waheguru Ji and the blessings of Lord Ganesha</p>
+      <p className="grace" data-fill="">With joy in our hearts and the blessings of our elders</p>
       <svg className="orn" data-r=""><use href="#orn"/></svg>
       <p className="par" data-fill=""><b>Sardarni Harpreet Kaur</b><b>&amp; Sardar Gurmeet Singh</b></p>
       <p className="req" data-fill="">request the honour of your presence at the wedding of their son</p>

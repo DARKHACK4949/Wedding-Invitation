@@ -443,3 +443,8 @@ body,button,input,textarea{font-variant-numeric:lining-nums}
 .dl{margin:2px 0 0;font:400 34px/1.1 "Pinyon Script",cursive;color:var(--gll);text-shadow:0 2px 12px rgba(0,0,0,.6)}
 .dmsg{margin:6px 0 0;padding:6px 14px;border-radius:999px;background:rgba(24,12,20,.55);font:400 10.5px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#F3E6CC}
 .fin{min-height:clamp(900px,235vw,1120px)}
+
+/* Monogram crest between the lanterns (replaces the religious medallions) */
+.crest{display:flex;align-items:center;justify-content:center;gap:12px;padding:0 64px}
+.crest .cmono{width:66px;height:86px;display:block}
+.crest .mid{width:54px;height:12px;color:var(--gold);flex:none}
